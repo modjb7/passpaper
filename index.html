@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OL Pass Paper — கணிதம்</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap');
+
+  :root{
+    --paper: #eef2f0;
+    --paper-line: #c9d6d0;
+    --ink: #1e2b2a;
+    --ink-soft: #55665f;
+    --accent: #0e6b5c;
+    --red: #a3352c;
+    --green: #1f7a5c;
+    --gold: #b7862a;
+    --card: #ffffff;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(transparent, transparent 38px, var(--paper-line) 39px);
+    font-family: 'Noto Serif Tamil', serif;
+    color: var(--ink);
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding: 28px 14px 60px;
+  }
+
+  .sheet{ width:100%; max-width: 640px; }
+
+  .letterhead{
+    text-align:center;
+    border-bottom: 3px double var(--ink);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+  .letterhead .tam{
+    font-family:'Noto Serif Tamil', serif;
+    font-size: 1.5rem;
+    font-weight:700;
+    color: var(--accent);
+    margin:0 0 4px;
+  }
+  .letterhead .sub{
+    font-family:'Noto Sans Tamil', sans-serif;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    margin:0;
+  }
+  .letterhead .meta{
+    margin-top:10px;
+    font-family:'Noto Sans Tamil', sans-serif;
+    font-size:0.75rem;
+    font-weight:600;
+    color: var(--ink-soft);
+    display:flex;
+    justify-content:space-between;
+  }
+
+  .progress-grid{
+    display:grid;
+    grid-template-columns: repeat(20, 1fr);
+    gap:3px;
+    margin-bottom: 22px;
+  }
+  .progress-grid div{
+    aspect-ratio:1;
+    border:1.5px solid var(--ink);
+    border-radius:2px;
+    background: var(--card);
+  }
+  .progress-grid div.current{ box-shadow: 0 0 0 2px var(--accent) inset; }
+  .progress-grid div.correct{ background: var(--green); border-color:var(--green); }
+  .progress-grid div.wrong{ background: var(--red); border-color:var(--red); }
+
+  .card{
+    background: var(--card);
+    border: 1px solid var(--paper-line);
+    border-radius: 6px;
+    padding: 26px 22px;
+    box-shadow: 0 2px 0 var(--paper-line);
+  }
+
+  .qnum{
+    font-family:'Noto Sans Tamil', sans-serif;
+    font-weight:600;
+    font-size: 0.82rem;
+    color: var(--accent);
+    letter-spacing:0.02em;
+    margin: 0 0 8px;
+  }
+  .qtext{
+    font-size: 1.14rem;
+    line-height:1.65;
+    margin: 0 0 20px;
+    color: var(--ink);
+  }
+
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .opt{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    text-align:left;
+    width:100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    background: var(--card);
+    font-family:'Noto Serif Tamil', serif;
+    font-size: 1rem;
+    color: var(--ink);
+    cursor:pointer;
+    transition: transform 0.08s ease;
+  }
+  .opt:hover:not(:disabled){ background:#f1e9d6; }
+  .opt:active:not(:disabled){ transform: scale(0.99); }
+  .opt .tag{
+    font-family:'Noto Sans Tamil', sans-serif;
+    font-weight:700;
+    font-size:0.95rem;
+    color: var(--ink-soft);
+    flex-shrink:0;
+  }
+  .opt:disabled{ cursor:default; }
+  .opt.correct{ border-color: var(--green); background: #eaf3ec; }
+  .opt.wrong{ border-color: var(--red); background: #f6e9e7; }
+  .opt.correct .tag{ color: var(--green); }
+  .opt.wrong .tag{ color: var(--red); }
+
+  .verdict{
+    display:none;
+    margin-top:18px;
+    padding: 14px 16px;
+    border-radius: 4px;
+    font-size: 0.97rem;
+    line-height:1.65;
+    font-family:'Noto Sans Tamil', sans-serif;
+    animation: rise 0.25s ease;
+  }
+  @keyframes rise{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+  .verdict.show{ display:block; }
+  .verdict.right{ background:#eaf3ec; border:1px solid var(--green); color:#1e4a2f; }
+  .verdict.wrong{ background:#f6e9e7; border:1px solid var(--red); color:#7a231b; }
+  .verdict .head{
+    font-weight:700;
+    font-size:0.9rem;
+    margin-bottom:6px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .verdict .mark{ font-size:1.1rem; font-family: sans-serif; }
+
+  .next-btn{
+    display:none;
+    margin-top:18px;
+    width:100%;
+    padding: 13px;
+    border:none;
+    border-radius:4px;
+    background: var(--accent);
+    color: #ffffff;
+    font-family:'Noto Sans Tamil', sans-serif;
+    font-weight:600;
+    font-size:0.95rem;
+    cursor:pointer;
+  }
+  .next-btn.show{ display:block; }
+  .next-btn:hover{ background:#0a5548; }
+
+  .results{ display:none; text-align:center; }
+  .results.show{ display:block; }
+  .stamp{
+    display:inline-block;
+    border: 3px solid var(--red);
+    color: var(--red);
+    padding: 10px 22px;
+    transform: rotate(-3deg);
+    border-radius: 6px;
+    font-family:'Noto Sans Tamil', sans-serif;
+    font-weight:700;
+    margin-bottom: 18px;
+  }
+  .score-big{
+    font-size: 3.4rem;
+    font-weight:700;
+    line-height:1;
+    margin: 6px 0 4px;
+    font-family:'Noto Sans Tamil', sans-serif;
+  }
+  .score-out{
+    font-family:'Noto Sans Tamil', sans-serif;
+    color: var(--ink-soft);
+    font-size:0.92rem;
+    margin-bottom:20px;
+  }
+  .score-line{
+    font-family:'Noto Serif Tamil', serif;
+    color: var(--ink-soft);
+    font-size:1.05rem;
+    margin-bottom: 20px;
+    line-height:1.6;
+  }
+  .redirect-note{
+    font-family:'Noto Sans Tamil', sans-serif;
+    font-size:0.85rem;
+    color: var(--ink-soft);
+    border-top: 1px dashed var(--paper-line);
+    padding-top: 16px;
+    margin-top: 10px;
+  }
+  .redirect-note b{ color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="letterhead">
+    <p class="tam">OL Pass Paper — கணிதம்</p>
+    <p class="sub">பாஸ் பேப்பர் 2025 · க.பொ.த (சாதாரண தர) கணிதம் தமிழில் · பகுதி 1</p>
+    <div class="meta">
+      <span>20 வினாக்கள்</span>
+      <span id="qcounter">வினா 1 / 20</span>
+      <span>100 புள்ளிகள்</span>
+    </div>
+  </div>
+
+  <div class="progress-grid" id="progressGrid"></div>
+
+  <div class="card" id="quizCard">
+    <p class="qnum" id="qnum">வினா 01</p>
+    <p class="qtext" id="qtext"></p>
+    <div class="options" id="options"></div>
+    <div class="verdict" id="verdict">
+      <div class="head"><span class="mark" id="verdictMark"></span><span id="verdictHead"></span></div>
+      <div id="verdictBody"></div>
+    </div>
+    <button class="next-btn" id="nextBtn">அடுத்த வினா →</button>
+  </div>
+
+  <div class="card results" id="resultsCard">
+    <div class="stamp" id="stamp">திருத்தப்பட்டது</div>
+    <div class="score-big" id="scoreBig">0</div>
+    <div class="score-out">100 இல் பெற்ற புள்ளிகள்</div>
+    <div class="score-line" id="tamilVerdict"></div>
+    <div class="redirect-note">Slglitz.blogspot.com இற்கு <b id="countdown">5</b> செக்கன்களில் தானாகச் செல்லப்படுவீர்கள்…</div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  { q: "இறக்குமதி செய்யப்படும் பொருள் ஒன்றின் தொடக்கப் பெறுமானம் ரூபா 60 000 ஆகும். அதற்கு 14% சுங்கத் தீர்வை அறவிடப்படுகின்றது. சுங்கத் தீர்வையைச் செலுத்திய பின்னர் அப்பொருளின் பெறுமானம் யாது?",
+    opts: ["ரூபா 68 400", "ரூபா 51 600", "ரூபா 69 000", "ரூபா 8 400"], correct: 0,
+    exp: "சுங்கத் தீர்வை = 60 000 × 14/100 = 8 400. இறுதிப் பெறுமானம் = 60 000 + 8 400 = ரூபா 68 400." },
+
+  { q: "உருவில் ABC ஓர் இருசமபக்க முக்கோணி (AC = BC). பக்கம் AB ஆனது D இற்கு நீட்டப்பட்டுள்ளது. DBC = 130° எனின், ACB இன் பருமனைக் காண்க.",
+    opts: ["50°", "65°", "80°", "100°"], correct: 2,
+    exp: "ABC = 180 − 130 = 50° (நேர்கோட்டு கோணம்). AC = BC ஆதலால் BAC = ABC = 50°. எனவே ACB = 180 − 50 − 50 = 80°." },
+
+  { q: "தீர்க்க: 4/x − 5/(2x) = 1/8",
+    opts: ["x = 8", "x = 12", "x = 16", "x = 24"], correct: 1,
+    exp: "இடப்பக்கத்தை ஒருங்கிணைக்க: (8−5)/(2x) = 3/(2x). எனவே 3/(2x) = 1/8 → 2x = 24 → x = 12." },
+
+  { q: "√30 இன் முதலாம் அண்ணளவாக்கத்தைக் காண்க. (சாடை: (5.4)² = 29.16)",
+    opts: ["5.40", "5.48", "5.30", "5.50"], correct: 1,
+    exp: "δx ≈ (30 − 29.16) / (2 × 5.4) = 0.84 / 10.8 ≈ 0.078. எனவே √30 ≈ 5.4 + 0.078 ≈ 5.48." },
+
+  { q: "தொட்டியொன்றுக்குள் நீர் பாயும் வீதம் 28 லீற்றர்/நிமிடம். தொட்டியின் கொள்ளளவு 112 லீற்றர். தொட்டியை நிரப்ப எத்தனை நிமிடம் எடுக்கும்?",
+    opts: ["3.5 நிமிடம்", "4 நிமிடம்", "4.5 நிமிடம்", "5 நிமிடம்"], correct: 1,
+    exp: "தேவையான நேரம் = 112 ÷ 28 = 4 நிமிடம்." },
+
+  { q: "3x, 6xy, 4x²y ஆகிய அட்சரகணித உறுப்புகளின் பொது மடங்குகளுள் சிறியதைக் (LCM) காண்க.",
+    opts: ["6x²y", "24xy", "12x²y", "12xy²"], correct: 2,
+    exp: "எண் குணகங்களின் LCM(3,6,4) = 12. x இன் அதிகபட்ச அடுக்கு x², y இன் அதிகபட்ச அடுக்கு y¹. எனவே LCM = 12x²y." },
+
+  { q: "lg 243 = 2.3856 எனின், 10^0.3856 இன் பருமனைக் காண்க.",
+    opts: ["2.43", "24.3", "0.243", "2.3856"], correct: 0,
+    exp: "10^0.3856 = 10^(2.3856 − 2) = 10^2.3856 ÷ 10² = 243 ÷ 100 = 2.43." },
+
+  { q: "செங்கோண முக்கோணி ABC இல் B இல் செங்கோணம், A இல் கோணம் 50°. பின்வருவனவற்றுள் சரியான தொடர்பைத் தெரிந்தெடுக்க.",
+    opts: ["tan 50° = AB/BC", "cos 50° = BC/AB", "sin 50° = BC/AC", "மேற்கண்டவை எதுவும் சரியில்லை"], correct: 2,
+    exp: "B இல் செங்கோணம் என்பதால் BC என்பது A இற்கு எதிர்ப்பக்கம், AC கர்ணம். sin A = எதிர்ப்பக்கம் / கர்ணம் = BC/AC." },
+
+  { q: "கோவை 2x² + 5x − 3 இன் ஒரு காரணி (x + 3) ஆகும். மற்றைய காரணியைக் காண்க.",
+    opts: ["(2x + 1)", "(2x − 1)", "(x − 1)", "(2x − 3)"], correct: 1,
+    exp: "2x² + 5x − 3 = (x + 3)(2x − 1) என விரிவாக்கிச் சரிபார்க்கலாம்: (x+3)(2x−1) = 2x² − x + 6x − 3 = 2x² + 5x − 3." },
+
+  { q: "இரு தாய்க்கட்டைகளை (1 முதல் 6 வரை இலக்கமிடப்பட்ட) ஒருமுறை எறிந்தால், மேல் முகங்களில் உள்ள இலக்கங்களின் கூட்டுத்தொகை 4 ஆக இருப்பதற்கான நிகழ்தகவு யாது?",
+    opts: ["1/6", "1/9", "1/12", "1/36"], correct: 2,
+    exp: "மொத்த சாத்தியங்கள் = 36. கூட்டுத்தொகை 4 தரும் சோடிகள்: (1,3),(2,2),(3,1) = 3. நிகழ்தகவு = 3/36 = 1/12." },
+
+  { q: "செவ்வட்ட உருளையின் உயரம் அதன் அடியின் ஆரையின் இருமடங்கு. கனவளவு 2156 cm³ எனின், அடியின் ஆரையைக் காண்க. (π = 22/7)",
+    opts: ["r = 6 cm", "r = 7 cm", "r = 8 cm", "r = 14 cm"], correct: 1,
+    exp: "h = 2r எனவே πr²(2r) = 2156 → (22/7)(2r³) = 2156 → r³ = 2156×7/44 = 343 → r = 7 cm." },
+
+  { q: "பாத்திரத்தில் எறும்புகளின் எண்ணிக்கை ஒவ்வொரு 5 நிமிடத்திலும் இருமடங்காகின்றது. 10 நிமிடத்தில் 36 எறும்புகள் இருப்பின், தொடக்கத்தில் இருந்த எண்ணிக்கையைக் காண்க.",
+    opts: ["6", "9", "12", "18"], correct: 1,
+    exp: "10 நிமிடத்தில் இரு முறை இருமடங்காகும் (×4). N × 4 = 36 → N = 9." },
+
+  { q: "(0 −2; x 1) × (2 1; 0 −1) = (0 y; 6 2) எனின், x, y இன் பெறுமானங்களைக் காண்க.",
+    opts: ["x = 3, y = 2", "x = 2, y = 3", "x = 3, y = −2", "x = −3, y = 2"], correct: 0,
+    exp: "இரண்டாம் வரிசை: 2x = 6 → x = 3. முதல் வரிசையின் இரண்டாம் உறுப்பு: 0(1)+(−2)(−1) = 2 = y." },
+
+  { q: "வட்டத்தில் O மையம், AB விட்டம், ஆரை 5 cm. AC = 6 cm எனின், BC இன் நீளத்தைக் காண்க.",
+    opts: ["6 cm", "8 cm", "10 cm", "4 cm"], correct: 1,
+    exp: "AB விட்டம் என்பதால் ACB = 90°. AB = 2×5 = 10 cm. பித்தேகோரசு தேற்றம்: BC² = 10² − 6² = 64 → BC = 8 cm." },
+
+  { q: "வட்ட நான்பக்கல் ABCD இல் AD = DC, ABC = 70° எனின், DBC இன் பருமனைக் காண்க.",
+    opts: ["70°", "55°", "40°", "35°"], correct: 3,
+    exp: "AD = DC ஆதலால் இச்சம நாண்கள் B இல் சம கோணங்களை உருவாக்கும்: ABD = DBC. ABC = ABD + DBC = 70° → DBC = 35°." },
+
+  { q: "சமனிலி 3x + 10 ≥ 18 இல், 5 இலும் குறைந்த நேர் நிறைவெண் தீர்வுகளைக் காண்க.",
+    opts: ["x = 2, 3", "x = 3, 4", "x = 3, 4, 5", "x = 4, 5"], correct: 1,
+    exp: "3x ≥ 8 → x ≥ 2.67, எனவே x ≥ 3 (நிறைவெண்). 5 இலும் குறைவான நிறைவெண்கள்: x = 3, 4." },
+
+  { q: "வரைபடத்தில் காட்டப்பட்ட நேர்கோடு (0,4) இலிருந்து (2,0) வழியாகச் செல்கிறது. அதன் சமன்பாட்டை எழுதுக.",
+    opts: ["y = 2x − 4", "y = −2x + 4", "y = −2x − 4", "y = 2x + 4"], correct: 1,
+    exp: "சாய்வு = (0−4)/(2−0) = −2. y-வெட்டுத்தொகை = 4. எனவே சமன்பாடு: y = −2x + 4." },
+
+  { q: "மகேந்திரன் வீடு பழுதுபார்க்க 8 தொழிலாளர்களை 5 நாள் சேவையில் ஈடுபடுத்த ரூபா 120 000 தேவை என மதிப்பிட்டுள்ளார். ஒரு தொழிலாளருக்குக் கொடுக்கப்படும் தினசரி வேதனம் யாது?",
+    opts: ["ரூபா 3 000", "ரூபா 3 750", "ரூபா 15 000", "ரூபா 24 000"], correct: 0,
+    exp: "மொத்த தொழிலாள நாட்கள் = 8 × 5 = 40. தினசரி வேதனம் = 120 000 ÷ 40 = ரூபா 3 000." },
+
+  { q: "மகேந்திரன் பணிக்கூலி (120 000) மற்றும் பொருட்கள் (60 000) என மொத்தம் ரூபா 180 000 ஐ 18% ஆண்டு எளிய வட்டிக்குக் கடனாகப் பெற்றார். 6 மாதங்களுக்குப் பின் திருப்பிச் செலுத்த வேண்டிய மொத்தத் தொகை யாது?",
+    opts: ["ரூபா 194 400", "ரூபா 196 200", "ரூபா 198 000", "ரூபா 190 800"], correct: 1,
+    exp: "வட்டி = 180 000 × 18% × (6/12) = 16 200. மொத்தம் = 180 000 + 16 200 = ரூபா 196 200." },
+
+  { q: "சம கொள்ளளவு உள்ள பாத்திரங்கள் A, B. பாத்திரம் A இல் 5/7 நீர் உள்ளது; B வெறுமையானது. A இல் உள்ள நீரின் 3/5 பங்கு B இற்கு மாற்றப்பட்டால், B இன் கொள்ளளவில் எவ்வளவு பங்கு நிரம்பியிருக்கும்?",
+    opts: ["3/7", "5/7", "3/5", "2/7"], correct: 0,
+    exp: "மாற்றப்பட்ட நீர் = (3/5) × (5/7) = 3/7 கொள்ளளவு. B வெறுமையாக இருந்ததால் B இப்போது 3/7 பங்கு நிரம்பியுள்ளது." }
+];
+
+const TOTAL = QUESTIONS.length;
+const MARKS_PER_Q = 100 / TOTAL;
+let current = 0;
+let score = 0;
+let locked = false;
+
+const progressGrid = document.getElementById('progressGrid');
+const qcounter = document.getElementById('qcounter');
+const qnum = document.getElementById('qnum');
+const qtext = document.getElementById('qtext');
+const optionsEl = document.getElementById('options');
+const verdict = document.getElementById('verdict');
+const verdictMark = document.getElementById('verdictMark');
+const verdictHead = document.getElementById('verdictHead');
+const verdictBody = document.getElementById('verdictBody');
+const nextBtn = document.getElementById('nextBtn');
+const quizCard = document.getElementById('quizCard');
+const resultsCard = document.getElementById('resultsCard');
+
+for(let i=0;i<TOTAL;i++){
+  const d = document.createElement('div');
+  d.id = 'box'+i;
+  progressGrid.appendChild(d);
+}
+
+function renderQuestion(){
+  locked = false;
+  const item = QUESTIONS[current];
+  qcounter.textContent = `வினா ${current+1} / ${TOTAL}`;
+  qnum.textContent = `வினா ${String(current+1).padStart(2,'0')}`;
+  qtext.textContent = item.q;
+  optionsEl.innerHTML = '';
+  verdict.className = 'verdict';
+  nextBtn.className = 'next-btn';
+  document.getElementById('box'+current).classList.add('current');
+
+  const letters = ['அ','ஆ','இ','ஈ'];
+  item.opts.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="tag">${letters[idx]}</span><span>${optText}</span>`;
+    btn.addEventListener('click', () => selectAnswer(idx, btn));
+    optionsEl.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx, btnEl){
+  if(locked) return;
+  locked = true;
+  const item = QUESTIONS[current];
+  const allBtns = optionsEl.querySelectorAll('.opt');
+  allBtns.forEach(b => b.disabled = true);
+
+  const box = document.getElementById('box'+current);
+  box.classList.remove('current');
+
+  if(idx === item.correct){
+    btnEl.classList.add('correct');
+    score += MARKS_PER_Q;
+    box.classList.add('correct');
+    verdict.classList.add('right');
+    verdictMark.textContent = '✓';
+    verdictHead.textContent = 'சரியான விடை — சிறப்பு!';
+  } else {
+    btnEl.classList.add('wrong');
+    allBtns[item.correct].classList.add('correct');
+    box.classList.add('wrong');
+    verdict.classList.add('wrong');
+    verdictMark.textContent = '✗';
+    verdictHead.textContent = 'தவறான விடை';
+  }
+  verdictBody.textContent = item.exp;
+  verdict.classList.add('show');
+  nextBtn.classList.add('show');
+}
+
+nextBtn.addEventListener('click', () => {
+  current++;
+  if(current < TOTAL){
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+function showResults(){
+  quizCard.style.display = 'none';
+  progressGrid.style.display = 'none';
+  resultsCard.classList.add('show');
+  const finalScore = Math.round(score);
+  document.getElementById('scoreBig').textContent = finalScore;
+
+  let stampText = 'மேலும் பயிற்சி தேவை', stampColor = 'var(--red)',
+      tamilLine = 'இன்னும் கொஞ்சம் பயிற்சி தேவை. மீண்டும் முயற்சி செய்யுங்கள் — நீங்கள் இன்னும் சிறப்பாகச் செய்யலாம்!';
+  if(finalScore >= 75){
+    stampText='சிறப்பானது'; stampColor='var(--green)';
+    tamilLine='மிகச் சிறப்பான முடிவு! இதே அர்ப்பணிப்புடன் தொடர்ந்து படியுங்கள்.';
+  } else if(finalScore >= 50){
+    stampText='தேர்ச்சி'; stampColor='var(--gold)';
+    tamilLine='நல்ல முயற்சி! இன்னும் கொஞ்சம் பயிற்சியுடன் இன்னும் சிறப்பாகச் செய்யலாம்.';
+  }
+  const stamp = document.getElementById('stamp');
+  stamp.textContent = stampText;
+  stamp.style.color = stampColor;
+  stamp.style.borderColor = stampColor;
+  document.getElementById('tamilVerdict').textContent = tamilLine;
+
+  let t = 5;
+  const cd = document.getElementById('countdown');
+  const timer = setInterval(() => {
+    t--;
+    cd.textContent = t;
+    if(t <= 0){
+      clearInterval(timer);
+      window.location.href = 'https://Slglitz.blogspot.com';
+    }
+  }, 1000);
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
